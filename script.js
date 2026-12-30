@@ -227,12 +227,13 @@
     const alpha = isReflection ? l.alpha * 0.24 * (1 - Math.max(0, (horizonY - l.y) / horizonY)) : l.alpha;
     if (alpha <= 0.01) return;
 
+    let tilt = 0;
     ctxTarget.save();
     ctxTarget.translate(drawX, drawY);
     if (isReflection) {
       ctxTarget.scale(1.06 + Math.sin(time * 0.004 + l.phase) * 0.08, -0.58);
     } else {
-      const tilt = Math.cos(time * l.swayFreq + l.phase) * 0.06 + l.tilt;
+      tilt = Math.cos(time * l.swayFreq + l.phase) * 0.06 + l.tilt;
       ctxTarget.rotate(tilt);
     }
     ctxTarget.globalAlpha = alpha;
@@ -295,22 +296,43 @@
       ctxTarget.fillRect(-hw * 0.5, hh - 1, hw, Math.max(1.4, l.h * 0.06));
     }
 
-    // Subtle wish label under released wish lanterns
+    // Glowing wish label beneath released wish lanterns
     if (l.isWish && l.wishText && !isReflection) {
-      const age = time - l.born;
-      const textAlpha = Math.max(0, Math.min(0.9, 1 - Math.max(0, age - 5500) / 3500));
+      const age = Math.max(0, time - l.born);
+      const textAlpha = Math.max(0, Math.min(0.96, 1 - Math.max(0, age - 9500) / 4000));
       if (textAlpha > 0.02) {
         ctxTarget.save();
         ctxTarget.rotate(-tilt);
         ctxTarget.globalAlpha = textAlpha * alpha;
-        ctxTarget.font = 'italic 500 13px "Cormorant Garamond", "Noto Sans Malayalam", serif';
+        ctxTarget.font = 'italic 600 14px "Cormorant Garamond", "Noto Sans Malayalam", serif';
         ctxTarget.textAlign = "center";
-        ctxTarget.fillStyle = "#ffe8bc";
-        ctxTarget.shadowColor = "rgba(0,0,0,0.9)";
-        ctxTarget.shadowBlur = 10;
         const snippet =
-          l.wishText.length > 34 ? `${l.wishText.slice(0, 33).trim()}…` : l.wishText;
-        ctxTarget.fillText(snippet, sway * 0.04, hh + 18);
+          l.wishText.length > 36 ? `${l.wishText.slice(0, 35).trim()}…` : l.wishText;
+        const padX = 10;
+        const textW = ctxTarget.measureText(snippet).width;
+        const maxOffset = Math.max(0, Math.min(width - textW / 2 - 14, Math.max(textW / 2 + 14, drawX)) - drawX);
+        const labelX = maxOffset;
+        const labelY = hh + 20;
+
+        // Soft translucent dark pill behind label so wish is always crisp
+        const pillW = textW + padX * 2;
+        const pillH = 22;
+        const pillX = labelX - pillW / 2;
+        const pillY = labelY - 14;
+        ctxTarget.fillStyle = "rgba(8, 12, 28, 0.72)";
+        ctxTarget.beginPath();
+        if (ctxTarget.roundRect) {
+          ctxTarget.roundRect(pillX, pillY, pillW, pillH, 11);
+        } else {
+          ctxTarget.rect(pillX, pillY, pillW, pillH);
+        }
+        ctxTarget.fill();
+        ctxTarget.strokeStyle = "rgba(255, 212, 121, 0.35)";
+        ctxTarget.lineWidth = 0.8;
+        ctxTarget.stroke();
+
+        ctxTarget.fillStyle = "#ffecc4";
+        ctxTarget.fillText(snippet, labelX, labelY + 1);
         ctxTarget.restore();
       }
     }
@@ -1011,7 +1033,7 @@
     input.value = "";
     ensureAudio();
     playLanternChime();
-    releaseLantern(width * (0.36 + Math.random() * 0.28), horizonY - 6, wish);
+    releaseLantern(width * (0.36 + Math.random() * 0.28), horizonY - 22, wish);
     setTimeout(() => launchFirework(width * 0.5, height * 0.24, "heart"), 380);
     showWhisper(`Wish released: “${wish}”`);
   });
