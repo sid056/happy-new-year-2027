@@ -60,13 +60,6 @@
         </svg>
       </button>
 
-      <button class="icon-btn" id="customize-btn" type="button" aria-label="Personalize wish" title="Personalize">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
-        </svg>
-      </button>
-
       <button class="icon-btn" id="zen-btn" type="button" aria-label="Toggle sky view" title="Clean sky view">
         <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -111,20 +104,6 @@
         <path d="M12 2a6 6 0 0 0-4 10.5c.6.5 1 1.3 1 2.1V15h6v-.4c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 2z"></path>
       </svg>
       <span>Send a Lantern</span>
-    </button>
-
-    <button class="dock-btn" id="fireworks-btn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2v4"></path>
-        <path d="M12 18v4"></path>
-        <path d="M4.93 4.93l2.83 2.83"></path>
-        <path d="M16.24 16.24l2.83 2.83"></path>
-        <path d="M2 12h4"></path>
-        <path d="M18 12h4"></path>
-        <path d="M4.93 19.07l2.83-2.83"></path>
-        <path d="M16.24 7.76l2.83-2.83"></path>
-      </svg>
-      <span>Finale</span>
     </button>
 
     <button class="dock-btn" id="letter-btn" type="button">
@@ -181,37 +160,6 @@
     </div>
   </div>
 
-  <!-- Personalize Modal -->
-  <div class="modal-backdrop" id="customize-modal" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="customize-title">
-      <button class="modal-close" type="button" data-close="customize-modal" aria-label="Close">&times;</button>
-      <p class="modal-kicker">Make It Hers</p>
-      <h3 class="modal-title" id="customize-title">Personalize Your Wish</h3>
-      <form id="customize-form">
-        <label class="field">
-          <span>Her Name</span>
-          <input type="text" id="input-to" maxlength="40" placeholder="e.g. Anjali" />
-        </label>
-        <label class="field">
-          <span>Your Name</span>
-          <input type="text" id="input-from" maxlength="40" placeholder="e.g. Sidharth" />
-        </label>
-        <label class="field">
-          <span>Subtitle Message</span>
-          <textarea id="input-subtitle" rows="2" maxlength="180" placeholder="A short message under her name..."></textarea>
-        </label>
-        <label class="field">
-          <span>Letter Note</span>
-          <textarea id="input-letter" rows="4" maxlength="600" placeholder="Write your personal New Year message..."></textarea>
-        </label>
-        <div class="modal-footer split">
-          <button class="dock-btn" type="button" id="copy-link-btn">Copy Share Link</button>
-          <button class="dock-btn primary" type="submit">Save &amp; Preview</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

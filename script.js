@@ -73,12 +73,6 @@
     senderEl.textContent = state.from;
     senderEl.classList.toggle("is-malayalam", hasMalayalam(state.from));
     document.title = `Happy New Year 2027, ${state.to} ✨`;
-
-    // Sync customize form fields
-    document.getElementById("input-to").value = state.to;
-    document.getElementById("input-from").value = state.from;
-    document.getElementById("input-subtitle").value = state.subtitle;
-    document.getElementById("input-letter").value = state.letter;
   }
 
   // ----- Canvas sizing & layout -----
@@ -1159,10 +1153,6 @@
     document.body.classList.toggle("zen-mode");
   });
 
-  document.getElementById("customize-btn").addEventListener("click", () => {
-    openModal("customize-modal");
-  });
-
   document.getElementById("open-wish-btn").addEventListener("click", () => {
     const titleEl = document.getElementById("wish-modal-title");
     const submitBtn = document.getElementById("wish-submit-btn");
@@ -1170,11 +1160,6 @@
     if (submitBtn) submitBtn.textContent = "Release Lantern ✨";
     openModal("wish-modal");
     setTimeout(() => document.getElementById("wish-input").focus(), 120);
-  });
-
-  document.getElementById("fireworks-btn").addEventListener("click", () => {
-    ensureAudio();
-    triggerFinale();
   });
 
   document.getElementById("letter-btn").addEventListener("click", () => {
@@ -1203,43 +1188,6 @@
     releaseLantern(width * (0.36 + Math.random() * 0.28), horizonY - 22, wish);
     setTimeout(() => launchFirework(width * 0.5, height * 0.24, "heart"), 380);
     showWhisper(`Wish released: “${wish}”`);
-  });
-
-  document.getElementById("customize-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    state = {
-      to: document.getElementById("input-to").value.trim() || DEFAULTS.to,
-      from: document.getElementById("input-from").value.trim() || DEFAULTS.from,
-      subtitle: document.getElementById("input-subtitle").value.trim() || DEFAULTS.subtitle,
-      letter: document.getElementById("input-letter").value.trim() || DEFAULTS.letter,
-    };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {}
-    applyState();
-    closeModal("customize-modal");
-    triggerFinale();
-  });
-
-  document.getElementById("copy-link-btn").addEventListener("click", async () => {
-    const to = document.getElementById("input-to").value.trim() || DEFAULTS.to;
-    const from = document.getElementById("input-from").value.trim() || DEFAULTS.from;
-    const subtitle = document.getElementById("input-subtitle").value.trim() || DEFAULTS.subtitle;
-    const letter = document.getElementById("input-letter").value.trim() || DEFAULTS.letter;
-
-    const url = new URL(window.location.href);
-    url.search = "";
-    url.searchParams.set("to", to);
-    if (from !== DEFAULTS.from) url.searchParams.set("from", from);
-    if (subtitle !== DEFAULTS.subtitle) url.searchParams.set("msg", subtitle);
-    if (letter !== DEFAULTS.letter) url.searchParams.set("note", letter);
-
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      showWhisper("Share link copied to clipboard ♥");
-    } catch (_) {
-      showWhisper("Save first, then copy the browser URL");
-    }
   });
 
   // ----- Boot -----
