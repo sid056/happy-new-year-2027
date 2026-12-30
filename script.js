@@ -7,14 +7,14 @@
   // Default personalized content (can also be overridden by URL params or saved in localStorage)
   const DEFAULTS = {
     to: "Chandu",
-    from: "Yours Always",
+    from: "Sidhu",
     subtitle:
       "Every lantern in this sky carries a wish for your smile, your dreams, and every moment we get to share this year.",
     letter:
-      "As the sky lights up for 2027, the brightest part of my life is still you.\n\nThank you for turning ordinary days into warm memories, for your laugh, your patience, and the way you make everything feel like home.\n\nHere is to another year of chasing dreams together, collecting little adventures, and loving you even more than yesterday.",
+      "As the sky lights up for 2027, the brightest part of my life is still you.\n\nThank you for turning ordinary days into warm memories, for your laugh, your patience, and the way you make everything feel like home.\n\nHere is to the first New Year of us. Here is to the eventful year that awaits us. Let’s figure things out together, enjoy every moment, laugh a lot, and be there for each other as always.",
   };
 
-  const STORAGE_KEY = "ny2027_wish_data";
+  const STORAGE_KEY = "ny2027_wish_data_v3";
   let state = loadState();
 
   function loadState() {
@@ -46,6 +46,13 @@
 
     recipientEl.textContent = state.to;
     recipientEl.classList.toggle("is-malayalam", hasMalayalam(state.to));
+
+    const introEyebrow = document.getElementById("intro-eyebrow");
+    if (introEyebrow) {
+      introEyebrow.textContent = hasMalayalam(state.to)
+        ? `പ്രിയപ്പെട്ട ${state.to} • 2027`
+        : `FOR ${state.to.toUpperCase()} • 2027`;
+    }
 
     subtitleEl.textContent = state.subtitle;
     letterTitleEl.textContent = hasMalayalam(state.to)
@@ -92,7 +99,11 @@
     horizonY = height * 0.81;
     buildHills();
     if (stars.length === 0) initStars();
-    if (lanterns.length === 0) initLanterns();
+    if (!hasStarted) {
+      initHeroLantern();
+    } else if (lanterns.length === 0) {
+      initLanterns();
+    }
   }
 
   function buildHills() {
@@ -146,8 +157,109 @@
     });
   }
 
-  // ----- Floating Sky Lanterns -----
+  // ----- Single-Lantern Intro & Floating Sky Lanterns -----
   const lanterns = [];
+  let hasStarted = false;
+  let autoFireworksEnabled = false;
+  let heroLantern = null;
+  const ripples = [];
+
+  function initHeroLantern() {
+    const scale = 1.68;
+    heroLantern = {
+      x: width * 0.5,
+      y: horizonY - 62,
+      baseX: width * 0.5,
+      baseY: horizonY - 62,
+      w: 18 * scale,
+      h: 26 * scale,
+      depth: 1.35,
+      speedY: 1.25,
+      swayAmp: 10,
+      swayFreq: 0.00075,
+      phase: 0,
+      tilt: 0,
+      flickerSeed: 7.3,
+      alpha: 1,
+      targetAlpha: 1,
+      isWish: true,
+      wishText: "",
+      hue: 35,
+      born: performance.now(),
+      lifting: false,
+    };
+  }
+
+  function spawnRipple(x, y) {
+    ripples.push({ x, y, r: 18, alpha: 0.9, speed: 3.4 });
+    setTimeout(() => {
+      ripples.push({ x, y, r: 14, alpha: 0.65, speed: 2.5 });
+    }, 180);
+  }
+
+  function openIntroWishModal() {
+    if (hasStarted) return;
+    const titleEl = document.getElementById("wish-modal-title");
+    const submitBtn = document.getElementById("wish-submit-btn");
+    if (titleEl) titleEl.textContent = "Make Your First Wish for 2027";
+    if (submitBtn) submitBtn.textContent = "Release My Wish ✨";
+    openModal("wish-modal");
+    setTimeout(() => document.getElementById("wish-input").focus(), 140);
+  }
+
+  function startCelebration(customWish = "") {
+    if (hasStarted) return;
+    hasStarted = true;
+
+    const wishText = (customWish || "").trim();
+    ensureAudio();
+    playLanternChime();
+
+    // Lift the single hero lantern upward with a soft golden ripple
+    if (heroLantern) {
+      spawnRipple(heroLantern.x, heroLantern.y);
+      heroLantern.lifting = true;
+      heroLantern.born = performance.now();
+      heroLantern.wishText = wishText || `Make a wish, ${state.to} ✨`;
+      lanterns.push(heroLantern);
+      heroLantern = null;
+    }
+
+    // Fade out intro overlay and bloom the greeting & controls into view
+    setTimeout(() => {
+      document.body.classList.remove("intro-active");
+      document.body.classList.add("revealed");
+      showWhisper(wishText ? `Wish released: “${wishText}”` : `Happy New Year 2027, ${state.to} ✨`);
+    }, 520);
+
+    // Gracefully release a rolling wave of lanterns rising from the horizon
+    const totalLanterns = width < 640 ? 22 : 34;
+    for (let i = 0; i < totalLanterns; i++) {
+      setTimeout(() => {
+        const l = createLantern({
+          x: Math.random() * width,
+          y: horizonY + 18 + Math.random() * 65,
+          depth: Math.pow(Math.random(), 1.15),
+          speedBoost: 1.15 + Math.random() * 0.25,
+          fadeIn: true,
+        });
+        l.baseX = l.x;
+        lanterns.push(l);
+        lanterns.sort((a, b) => a.depth - b.depth);
+      }, 650 + i * 165);
+    }
+
+    // Opening fireworks choreographed right as the first lantern rises
+    setTimeout(() => launchFirework(width * 0.24, height * 0.28, "willow"), 950);
+    setTimeout(() => launchFirework(width * 0.76, height * 0.26, "doubleRing"), 1320);
+    setTimeout(() => launchFirework(width * 0.5, height * 0.22, "heart"), 1760);
+
+    // Start rhythmic ambient fireworks after the opening burst
+    setTimeout(() => {
+      autoFireworksEnabled = true;
+      lastAutoFirework = performance.now();
+    }, 2800);
+  }
 
   function createLantern(opts = {}) {
     const depth = opts.depth !== undefined ? opts.depth : Math.random();
@@ -711,7 +823,12 @@
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, horizonY, width, height - horizonY);
 
-    // 5. Update lanterns
+    // 5. Update lanterns (and gentle breathing hover for intro hero lantern)
+    if (heroLantern && !heroLantern.lifting) {
+      heroLantern.x = heroLantern.baseX + Math.sin(time * 0.0008) * 5;
+      heroLantern.y = heroLantern.baseY + Math.sin(time * 0.0014) * 7;
+    }
+
     for (let i = lanterns.length - 1; i >= 0; i--) {
       const l = lanterns[i];
       l.y -= l.speedY;
@@ -731,8 +848,8 @@
       }
     }
 
-    // 6. Auto-launch fireworks rhythmically
-    if (time - lastAutoFirework > 1650 + Math.random() * 1450) {
+    // 6. Auto-launch fireworks rhythmically (only after intro reveal!)
+    if (autoFireworksEnabled && time - lastAutoFirework > 1650 + Math.random() * 1450) {
       lastAutoFirework = time;
       const roll = Math.random();
       if (roll < 0.24) {
@@ -786,6 +903,9 @@
 
     for (let i = 0; i < lanterns.length; i++) {
       drawLanternShape(ctx, lanterns[i], time, true);
+    }
+    if (heroLantern) {
+      drawLanternShape(ctx, heroLantern, time, true);
     }
 
     for (let i = 0; i < sparks.length; i++) {
@@ -897,6 +1017,29 @@
       }
     }
 
+    // Draw intro single hero lantern front & center before tap
+    if (heroLantern) {
+      drawLanternShape(ctx, heroLantern, time, false);
+    }
+
+    // Draw golden expanding tap ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += rp.speed;
+      rp.alpha *= 0.945;
+      if (rp.alpha < 0.02) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 224, 150, ${rp.alpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     requestAnimationFrame(render);
   }
 
@@ -922,7 +1065,7 @@
 
     if (diff <= 0) {
       pillText.textContent = "HAPPY 2027 ✨";
-      if (!celebratedMidnight) {
+      if (hasStarted && !celebratedMidnight) {
         celebratedMidnight = true;
         triggerFinale();
       }
@@ -969,7 +1112,23 @@
   });
 
   // ----- User interactions -----
+  const introTrigger = document.getElementById("intro-trigger");
+  const introBtn = document.getElementById("intro-btn");
+  const skipWishBtn = document.getElementById("skip-wish-btn");
+  if (introTrigger) introTrigger.addEventListener("click", openIntroWishModal);
+  if (introBtn) introBtn.addEventListener("click", openIntroWishModal);
+  if (skipWishBtn) {
+    skipWishBtn.addEventListener("click", () => {
+      closeModal("wish-modal");
+      startCelebration("");
+    });
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
+    if (!hasStarted) {
+      openIntroWishModal();
+      return;
+    }
     const x = e.clientX;
     const y = e.clientY;
     // Clicking upper sky launches a firework; lower area releases a lantern too!
@@ -1005,6 +1164,10 @@
   });
 
   document.getElementById("open-wish-btn").addEventListener("click", () => {
+    const titleEl = document.getElementById("wish-modal-title");
+    const submitBtn = document.getElementById("wish-submit-btn");
+    if (titleEl) titleEl.textContent = "Release a Wish for 2027";
+    if (submitBtn) submitBtn.textContent = "Release Lantern ✨";
     openModal("wish-modal");
     setTimeout(() => document.getElementById("wish-input").focus(), 120);
   });
@@ -1031,6 +1194,10 @@
     if (!wish) return;
     closeModal("wish-modal");
     input.value = "";
+    if (!hasStarted) {
+      startCelebration(wish);
+      return;
+    }
     ensureAudio();
     playLanternChime();
     releaseLantern(width * (0.36 + Math.random() * 0.28), horizonY - 22, wish);
@@ -1081,11 +1248,6 @@
   updateCountdown();
   setInterval(updateCountdown, 1000);
   window.addEventListener("resize", resize);
-
-  // Opening welcome fireworks so the first impression feels magical
-  setTimeout(() => launchFirework(width * 0.25, height * 0.28, "willow"), 350);
-  setTimeout(() => launchFirework(width * 0.74, height * 0.26, "doubleRing"), 720);
-  setTimeout(() => launchFirework(width * 0.5, height * 0.22, "heart"), 1180);
 
   requestAnimationFrame(render);
 })();

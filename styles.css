@@ -202,6 +202,154 @@ body.zen-mode #zen-btn .eye-closed {
   transform: translateX(-50%) translateY(0);
 }
 
+/* Single-lantern intro overlay */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+
+body.revealed .intro-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-eyebrow {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: clamp(22%, 28vh, 32%);
+  text-align: center;
+  padding: 0 20px;
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(246, 213, 154, 0.86);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  animation: fadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-hotspot {
+  position: fixed;
+  left: 50%;
+  top: calc(81% - 62px);
+  width: 112px;
+  height: 126px;
+  transform: translate(-50%, -50%);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+}
+
+body.revealed .intro-hotspot,
+body.revealed .intro-btn {
+  pointer-events: none;
+}
+
+.pulse-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 212, 128, 0.45);
+  box-shadow: 0 0 20px rgba(255, 178, 82, 0.16);
+  opacity: 0;
+  animation: lanternPulse 3s ease-out infinite;
+}
+
+.pulse-ring.delay {
+  animation-delay: 1.5s;
+}
+
+@keyframes lanternPulse {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.intro-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 16px;
+  animation: fadeUp 1.2s 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-btn {
+  pointer-events: auto;
+  padding: 11px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 218, 140, 0.55);
+  background: rgba(18, 20, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 24px rgba(255, 178, 76, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.intro-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 198, 108, 0.16);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 0 34px rgba(255, 192, 92, 0.42);
+}
+
+.intro-btn:active {
+  transform: scale(0.96);
+}
+
+.intro-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+/* Hide main UI gracefully during single-lantern intro */
+body.intro-active .hero,
+body.intro-active .dock,
+body.intro-active .year-pill,
+body.intro-active #zen-btn,
+body.intro-active #customize-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+
+body.intro-active .dock {
+  transform: translateX(-50%) translateY(22px);
+}
+
+body.intro-active .horizon-glow {
+  opacity: 0.52;
+}
+
+.horizon-glow {
+  transition: opacity 1.6s ease;
+}
+
 /* Hero greeting */
 .hero {
   position: fixed;
@@ -214,7 +362,7 @@ body.zen-mode #zen-btn .eye-closed {
   padding: 80px 24px 118px;
   z-index: 10;
   pointer-events: none;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.zen-mode .hero,
@@ -571,6 +719,29 @@ textarea:focus {
 
 .modal-footer.split .dock-btn {
   border-color: rgba(246, 213, 154, 0.28);
+}
+
+.skip-wish-btn {
+  display: none;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.skip-wish-btn:hover {
+  color: var(--gold);
+}
+
+body.intro-active .skip-wish-btn {
+  display: block;
 }
 
 /* Letter styling */
