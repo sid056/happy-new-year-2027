@@ -162,9 +162,9 @@
     const scale = 1.68;
     heroLantern = {
       x: width * 0.5,
-      y: horizonY - 62,
+      y: horizonY - 78,
       baseX: width * 0.5,
-      baseY: horizonY - 62,
+      baseY: horizonY - 78,
       w: 18 * scale,
       h: 26 * scale,
       depth: 1.35,
@@ -193,6 +193,7 @@
 
   function openIntroWishModal() {
     if (hasStarted) return;
+    if (soundEnabled) ensureAudio();
     const titleEl = document.getElementById("wish-modal-title");
     const submitBtn = document.getElementById("wish-submit-btn");
     if (titleEl) titleEl.textContent = "Make Your First Wish for 2027";
@@ -662,8 +663,8 @@
     showWhisper(`Happy New Year 2027, ${state.to} ✨`);
   }
 
-  // ----- Optional Soft Web Audio (off by default) -----
-  let soundEnabled = false;
+  // ----- Optional Soft Web Audio (on by default; unlocks on first tap on mobile) -----
+  let soundEnabled = true;
   let audioCtx = null;
 
   function ensureAudio() {
@@ -1147,6 +1148,7 @@
       showWhisper("Sound muted");
     }
     e.currentTarget.classList.toggle("active", soundEnabled);
+    e.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
   });
 
   document.getElementById("zen-btn").addEventListener("click", () => {

@@ -235,7 +235,7 @@ body.revealed .intro-overlay {
 .intro-hotspot {
   position: fixed;
   left: 50%;
-  top: calc(81% - 62px);
+  top: calc(81% - 78px);
   width: 112px;
   height: 126px;
   transform: translate(-50%, -50%);
@@ -281,7 +281,7 @@ body.revealed .intro-btn {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: max(28px, env(safe-area-inset-bottom));
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -358,7 +358,7 @@ body.intro-active .horizon-glow {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 80px 24px 118px;
+  padding: 80px 24px 168px;
   z-index: 10;
   pointer-events: none;
   transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -505,7 +505,7 @@ body.zen-mode .year-pill {
 .dock {
   position: fixed;
   left: 50%;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -826,7 +826,7 @@ body.intro-active .skip-wish-btn {
   }
 
   .hero {
-    padding: 72px 18px 108px;
+    padding: 72px 18px 158px;
   }
 
   .modal-card {
