@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027, Chandu ✨</title>
+  <meta name="description" content="A personalized New Year wish with floating sky lanterns and fireworks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Noto+Sans+Malayalam:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed night sky canvas (stars, lanterns, fireworks, water reflections) -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle atmospheric glow layers -->
+  <div class="horizon-glow" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Top utility bar -->
+  <header class="top-bar">
+    <div class="year-pill" id="countdown-pill" title="Countdown to New Year 2027">
+      <span class="dot"></span>
+      <span id="countdown-text">2027</span>
+    </div>
+
+    <div class="icon-actions">
+      <button class="icon-btn" id="sound-btn" type="button" aria-label="Toggle sound" title="Sound">
+        <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="customize-btn" type="button" aria-label="Personalize wish" title="Personalize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="zen-btn" type="button" aria-label="Toggle sky view" title="Clean sky view">
+        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating wish toast whisper -->
+  <div class="wish-whisper" id="wish-whisper" role="status" aria-live="polite"></div>
+
+  <!-- Main hero greeting -->
+  <main class="hero" id="hero">
+    <p class="eyebrow" id="hero-eyebrow">A NEW YEAR • A NEW CHAPTER</p>
+    <h1 class="headline">
+      <span class="happy-line" id="hero-greeting">Happy New Year</span>
+      <span class="year-line">2027</span>
+    </h1>
+    <div class="recipient-wrap">
+      <span class="ornament" aria-hidden="true"></span>
+      <h2 class="recipient-name" id="recipient-name">Chandu</h2>
+      <span class="ornament" aria-hidden="true"></span>
+    </div>
+    <p class="subtitle" id="hero-subtitle">
+      Every lantern in this sky carries a wish for your smile, your dreams, and every moment we get to share this year.
+    </p>
+    <p class="tap-hint" id="tap-hint">Tap anywhere in the sky to launch fireworks &amp; lanterns</p>
+  </main>
+
+  <!-- Bottom floating action dock -->
+  <nav class="dock" id="dock" aria-label="Wish actions">
+    <button class="dock-btn primary" id="open-wish-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18h6"></path>
+        <path d="M10 22h4"></path>
+        <path d="M12 2a6 6 0 0 0-4 10.5c.6.5 1 1.3 1 2.1V15h6v-.4c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 2z"></path>
+      </svg>
+      <span>Send a Lantern</span>
+    </button>
+
+    <button class="dock-btn" id="fireworks-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v4"></path>
+        <path d="M12 18v4"></path>
+        <path d="M4.93 4.93l2.83 2.83"></path>
+        <path d="M16.24 16.24l2.83 2.83"></path>
+        <path d="M2 12h4"></path>
+        <path d="M18 12h4"></path>
+        <path d="M4.93 19.07l2.83-2.83"></path>
+        <path d="M16.24 7.76l2.83-2.83"></path>
+      </svg>
+      <span>Finale</span>
+    </button>
+
+    <button class="dock-btn" id="letter-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+      </svg>
+      <span>Read Note</span>
+    </button>
+  </nav>
+
+  <!-- Wish Lantern Modal -->
+  <div class="modal-backdrop" id="wish-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+      <button class="modal-close" type="button" data-close="wish-modal" aria-label="Close">&times;</button>
+      <p class="modal-kicker">Sky Lantern</p>
+      <h3 class="modal-title" id="wish-modal-title">Release a Wish for 2027</h3>
+      <p class="modal-desc">Write a dream, a promise, or a little note and watch it float upward into the stars.</p>
+      <form id="wish-form">
+        <textarea
+          id="wish-input"
+          rows="3"
+          maxlength="120"
+          placeholder="May 2027 bring us more sunsets, laughter, and late-night talks..."
+          required
+        ></textarea>
+        <div class="modal-footer">
+          <button class="dock-btn primary full" type="submit">Release Lantern ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Love Letter Modal -->
+  <div class="modal-backdrop" id="letter-modal" aria-hidden="true">
+    <div class="modal-card letter-card" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+      <button class="modal-close" type="button" data-close="letter-modal" aria-label="Close">&times;</button>
+      <div class="letter-seal" aria-hidden="true">♥</div>
+      <p class="modal-kicker">For You, Always</p>
+      <h3 class="modal-title letter-salutation" id="letter-title">Dearest Chandu,</h3>
+      <div class="letter-body" id="letter-body">
+        <p>As the sky lights up for 2027, the brightest part of my life is still you.</p>
+        <p>Thank you for turning ordinary days into warm memories, for your laugh, your patience, and the way you make everything feel like home.</p>
+        <p>Here is to another year of chasing dreams together, collecting little adventures, and loving you even more than yesterday.</p>
+      </div>
+      <p class="letter-sign">
+        <span class="sign-label">Always yours,</span>
+        <span class="sign-name" id="sender-name">Me</span>
+      </p>
+      <div class="modal-footer">
+        <button class="dock-btn primary full" type="button" id="letter-fireworks-btn">Light Up the Sky</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personalize Modal -->
+  <div class="modal-backdrop" id="customize-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+      <button class="modal-close" type="button" data-close="customize-modal" aria-label="Close">&times;</button>
+      <p class="modal-kicker">Make It Hers</p>
+      <h3 class="modal-title" id="customize-title">Personalize Your Wish</h3>
+      <form id="customize-form">
+        <label class="field">
+          <span>Her Name</span>
+          <input type="text" id="input-to" maxlength="40" placeholder="e.g. Anjali" />
+        </label>
+        <label class="field">
+          <span>Your Name</span>
+          <input type="text" id="input-from" maxlength="40" placeholder="e.g. Sidharth" />
+        </label>
+        <label class="field">
+          <span>Subtitle Message</span>
+          <textarea id="input-subtitle" rows="2" maxlength="180" placeholder="A short message under her name..."></textarea>
+        </label>
+        <label class="field">
+          <span>Letter Note</span>
+          <textarea id="input-letter" rows="4" maxlength="600" placeholder="Write your personal New Year message..."></textarea>
+        </label>
+        <div class="modal-footer split">
+          <button class="dock-btn" type="button" id="copy-link-btn">Copy Share Link</button>
+          <button class="dock-btn primary" type="submit">Save &amp; Preview</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
